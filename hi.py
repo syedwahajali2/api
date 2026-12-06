@@ -8,6 +8,10 @@ class ClassifyRequest(BaseModel):
     text: str
 
 
+class BatchClassifyRequest(BaseModel):
+    texts: list[str]
+
+
 # pract 1: normalize input text before processing
 def normalize_text(text: str) -> str:
     return " ".join(text.casefold().split())
@@ -71,3 +75,13 @@ def create_message(payload: dict):
 def classify(payload: ClassifyRequest):
     intent, confidence = classifier.predict_with_confidence(payload.text)
     return {"intent": intent, "confidence": confidence}
+
+
+# pract 6: classify multiple texts in one request
+@app.post("/classify/batch")
+def classify_batch(payload: BatchClassifyRequest):
+    results = []
+    for text in payload.texts:
+        intent, confidence = classifier.predict_with_confidence(text)
+        results.append({"text": text, "intent": intent, "confidence": confidence})
+    return {"results": results}
