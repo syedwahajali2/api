@@ -21,6 +21,11 @@ class EvaluationRequest(BaseModel):
     examples: list[EvaluationExample] = Field(min_length=1)
 
 
+class IntentFeedback(BaseModel):
+    predicted_intent: str
+    corrected_intent: str
+
+
 # pract 1: normalize input text before processing
 def normalize_text(text: str) -> str:
     return " ".join(text.casefold().split())
@@ -56,6 +61,7 @@ patients = {
 }
 
 messages = []
+feedback_counts: dict[tuple[str, str], int] = {}
 
 
 @app.get("/")
@@ -105,3 +111,11 @@ def evaluate_classifier(payload: EvaluationRequest):
     )
     total = len(payload.examples)
     return {"accuracy": correct / total, "correct": correct, "total": total}
+
+
+# pract 8: record intent corrections without retaining user text
+@app.post("/feedback")
+def record_feedback(payload: IntentFeedback):
+    key = (payload.predicted_intent, payload.corrected_intent)
+    feedback_counts[key] = feedback_counts.get(key, 0) + 1
+    return {"recorded": True, "count": feedback_counts[key]}
