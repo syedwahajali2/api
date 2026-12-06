@@ -7,6 +7,25 @@ def normalize_text(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
+# pract 2: create a small rule-based intent baseline
+class IntentClassifier:
+    keywords = {
+        "book_appointment": ("appointment", "book a visit"),
+        "cancel_appointment": ("cancel", "reschedule"),
+        "greeting": ("hello", "hi", "hey"),
+    }
+
+    def predict(self, text: str) -> str:
+        normalized = normalize_text(text)
+        for intent, phrases in self.keywords.items():
+            if any(phrase in normalized for phrase in phrases):
+                return intent
+        return "other"
+
+
+classifier = IntentClassifier()
+
+
 patients = {
     1: {"id": 1, "name": "Ali", "city": "Hyderabad"},
     2: {"id": 2, "name": "Sara", "city": "Karachi"},
