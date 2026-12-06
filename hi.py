@@ -130,3 +130,14 @@ def text_stats(payload: ClassifyRequest):
         "word_count": len(tokens),
         "unique_word_count": len(set(tokens)),
     }
+
+
+# pract 10: expose model metadata for clients and monitoring
+@app.get("/model/info")
+def model_info():
+    return {
+        "name": "intent-classifier",
+        "version": "rule-based-v1",
+        "method": "keyword matching",
+        "intents": [*classifier.keywords, "other"],
+    }
