@@ -28,6 +28,11 @@ class IntentClassifier:
                 return intent
         return "other"
 
+    def predict_with_confidence(self, text: str) -> tuple[str, float]:
+        intent = self.predict(text)
+        confidence = 0.9 if intent != "other" else 0.4
+        return intent, confidence
+
 
 classifier = IntentClassifier()
 
@@ -64,4 +69,5 @@ def create_message(payload: dict):
 # pract 3: expose the classifier through an API route
 @app.post("/classify")
 def classify(payload: ClassifyRequest):
-    return {"intent": classifier.predict(payload.text)}
+    intent, confidence = classifier.predict_with_confidence(payload.text)
+    return {"intent": intent, "confidence": confidence}
