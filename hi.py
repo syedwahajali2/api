@@ -53,3 +53,9 @@ def create_message(payload: dict):
     new_message = {"id": len(messages) + 1, "text": payload["text"]}
     messages.append(new_message)
     return new_message
+
+
+# pract 3: expose the classifier through an API route
+@app.post("/classify")
+def classify(payload: dict):
+    return {"intent": classifier.predict(payload["text"])}
