@@ -1,6 +1,12 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
+
+
+class ClassifyRequest(BaseModel):
+    text: str
+
 
 # pract 1: normalize input text before processing
 def normalize_text(text: str) -> str:
@@ -57,5 +63,5 @@ def create_message(payload: dict):
 
 # pract 3: expose the classifier through an API route
 @app.post("/classify")
-def classify(payload: dict):
-    return {"intent": classifier.predict(payload["text"])}
+def classify(payload: ClassifyRequest):
+    return {"intent": classifier.predict(payload.text)}
