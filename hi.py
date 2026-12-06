@@ -16,11 +16,7 @@ def home():
 
 
 @app.get("/patients/{patient_id}")
-def get_patient(patient_id: int):
-    patient = patients.get(patient_id)
-    if patient is None:
-        raise HTTPException(status_code=404, detail="Patient nahi mila")
-    return patient
+
 
 
 @app.post("/messages", status_code=201)
