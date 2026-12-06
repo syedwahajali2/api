@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
@@ -10,6 +10,15 @@ class ClassifyRequest(BaseModel):
 
 class BatchClassifyRequest(BaseModel):
     texts: list[str]
+
+
+class EvaluationExample(BaseModel):
+    text: str
+    expected_intent: str
+
+
+class EvaluationRequest(BaseModel):
+    examples: list[EvaluationExample] = Field(min_length=1)
 
 
 # pract 1: normalize input text before processing
@@ -85,3 +94,14 @@ def classify_batch(payload: BatchClassifyRequest):
         intent, confidence = classifier.predict_with_confidence(text)
         results.append({"text": text, "intent": intent, "confidence": confidence})
     return {"results": results}
+
+
+# pract 7: measure classifier accuracy on labeled examples
+@app.post("/evaluate")
+def evaluate_classifier(payload: EvaluationRequest):
+    correct = sum(
+        classifier.predict(example.text) == example.expected_intent
+        for example in payload.examples
+    )
+    total = len(payload.examples)
+    return {"accuracy": correct / total, "correct": correct, "total": total}
