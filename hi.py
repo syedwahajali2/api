@@ -119,3 +119,14 @@ def record_feedback(payload: IntentFeedback):
     key = (payload.predicted_intent, payload.corrected_intent)
     feedback_counts[key] = feedback_counts.get(key, 0) + 1
     return {"recorded": True, "count": feedback_counts[key]}
+
+
+# pract 9: inspect basic token statistics before model input
+@app.post("/text/stats")
+def text_stats(payload: ClassifyRequest):
+    tokens = normalize_text(payload.text).split()
+    return {
+        "character_count": len(payload.text),
+        "word_count": len(tokens),
+        "unique_word_count": len(set(tokens)),
+    }
