@@ -2,6 +2,11 @@ from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
+# pract 1: normalize input text before processing
+def normalize_text(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
 patients = {
     1: {"id": 1, "name": "Ali", "city": "Hyderabad"},
     2: {"id": 2, "name": "Sara", "city": "Karachi"},
